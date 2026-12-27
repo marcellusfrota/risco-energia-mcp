@@ -12,7 +12,7 @@ describe('resposta de uma cidade', () => {
       'Período: novembro de 2025 a outubro de 2026',
       'Horas sem energia por consumidor, em média: 4,9 (no estado: 13,4)',
       'Interrupções por consumidor, em média: 3,6 (no estado: 6,9)',
-      'Posição: 165ª de 168 cidades com ficha no estado; a 1ª é a que ficou mais horas sem energia',
+      'Posição: 165ª de 168 cidades com ficha no estado, da que ficou mais horas sem energia para a que ficou menos',
       'Meses com mais horas sem energia (média de 2018 a 2025): março (18%), janeiro (12%) e fevereiro (11%)',
       'Causas das horas sem energia: problemas na própria rede (50%), natureza (31%), ações de terceiros (15%) e outras causas (4%)',
       'Chance de 28 de dezembro de 2026 a 3 de janeiro de 2027: 37%',
@@ -25,7 +25,7 @@ describe('resposta de uma cidade', () => {
   it('fecha com a ressalva, a fonte com data, o link e a independência', () => {
     expect(lines.slice(11)).toEqual([
       '',
-      'Estimativa, não é aviso oficial, e não diz se há falta de luz agora.',
+      'Estimativa para o período inteiro, não para um dia específico, como amanhã. Não é aviso oficial e não diz se há falta de luz agora.',
       'Fonte: dados abertos da ANEEL até 31 de outubro de 2026. Chance estimada em 26 de dezembro de 2026.',
       'Ficha completa: https://luzometro.com.br/cidade/fortaleza',
       expect.stringMatching(/^São estimativas de um projeto independente de pesquisa/),

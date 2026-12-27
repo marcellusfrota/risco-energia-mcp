@@ -16,7 +16,12 @@ export function sourceLine(sources: readonly Source[]): string {
   return `${sources.length === 1 ? 'Fonte' : 'Fontes'}: ${list}`;
 }
 
-export const ESTIMATE = 'Estimativa, não é aviso oficial, e não diz se há falta de luz agora.';
+/** O assistente tende a ler a chance da semana como a de amanhã; a frase corta esse caminho. */
+export const ESTIMATE =
+  'Estimativa para o período inteiro, não para um dia específico, como amanhã. Não é aviso oficial e não diz se há falta de luz agora.';
+
+/** Diz para que lado a posição conta: "165ª de 168" sozinha não mostra se é bom ou ruim. */
+export const RANK_ORDER = 'da que ficou mais horas sem energia para a que ficou menos';
 
 export function dataSource({ forecast }: MetaDto): string {
   return `Fonte: dados abertos da ANEEL até ${forecast.dataUntilLabel}. Chance estimada em ${forecast.todayLabel}.`;

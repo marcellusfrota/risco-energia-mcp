@@ -9,7 +9,7 @@ describe('comparação de cidades', () => {
     expect(answer).toContain('Fortaleza (CE)\n- Período: novembro de 2025 a outubro de 2026\n- Horas sem energia por consumidor, em média: 4,9');
     expect(answer).toContain('Caucaia (CE)');
     expect(answer).toContain('- Horas sem energia por consumidor, em média: 10,3');
-    expect(answer).toContain('- Posição no estado: 143ª de 168');
+    expect(answer).toContain('- Posição no estado: 143ª de 168, da que ficou mais horas sem energia para a que ficou menos');
     expect(answer).toContain('https://luzometro.com.br/cidade/caucaia');
     expect(answer).not.toContain('períodos são diferentes');
   });
@@ -32,6 +32,6 @@ describe('comparação de cidades', () => {
     expect(answer).toContain('Caçapava (SP)');
     expect(answer).toContain('- Leia as chances da semana e do mês com mais cautela');
     expect(answer).toContain(data.chanceNote);
-    expect(answer).toContain('Estimativa, não é aviso oficial');
+    expect(answer).toContain('não para um dia específico, como amanhã');
   });
 });

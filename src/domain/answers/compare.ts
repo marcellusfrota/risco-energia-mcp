@@ -2,7 +2,7 @@ import type { AssistantCity, AssistantData } from '../assistantData.ts';
 import { formatChance, formatNumber } from '../format.ts';
 import { cautions } from './caution.ts';
 import { type CityReport, withoutSheetReason } from './city.ts';
-import { cityLabel, dataSource, ESTIMATE, periodOf } from './common.ts';
+import { cityLabel, dataSource, ESTIMATE, periodOf, RANK_ORDER } from './common.ts';
 
 /** Uma cidade da comparação: com ficha, ou só o nome, quando ela não tem. */
 export type CompareItem = CityReport | { readonly city: AssistantCity };
@@ -17,7 +17,7 @@ function block(item: CompareItem, data: AssistantData): string {
     `- Período: ${periodOf(meta)}`,
     `- Horas sem energia por consumidor, em média: ${formatNumber(sheet.hours)}`,
     `- Interrupções por consumidor, em média: ${formatNumber(sheet.interruptions)}`,
-    ...(sheet.hours === null ? [] : [`- Posição no estado: ${sheet.position}ª de ${meta.coverage.municipalities} (a 1ª ficou mais horas sem energia)`]),
+    ...(sheet.hours === null ? [] : [`- Posição no estado: ${sheet.position}ª de ${meta.coverage.municipalities}, ${RANK_ORDER}`]),
     `- Chance de ${meta.forecast.weekLabel}: ${formatChance(sheet.chances.week)}`,
     `- Chance em ${meta.forecast.monthLabel}: ${formatChance(sheet.chances.month)}`,
     ...cautions(meta.distributors, sheet.distributors).map((text) => `- ${text}`),

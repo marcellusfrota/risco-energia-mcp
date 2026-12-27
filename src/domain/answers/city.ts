@@ -2,7 +2,7 @@ import type { MetaDto, MunicipalityDto, StateDto } from '../api.ts';
 import type { AssistantCity, AssistantData } from '../assistantData.ts';
 import { formatChance, formatList, formatNumber, formatShare, monthName } from '../format.ts';
 import { cautions } from './caution.ts';
-import { cityLabel, dataSource, ESTIMATE, periodOf, stateUrl } from './common.ts';
+import { cityLabel, dataSource, ESTIMATE, periodOf, RANK_ORDER, stateUrl } from './common.ts';
 
 /** O que se sabe de uma cidade com ficha. */
 export interface CityReport {
@@ -43,7 +43,7 @@ function distributorsLine({ sheet }: CityReport): string[] {
 export function cityAnswer(report: CityReport, data: AssistantData): string {
   const { city, sheet, state, meta } = report;
   const inState = (value: number | null) => `(no estado: ${formatNumber(value)})`;
-  const position = `Posição: ${sheet.position}ª de ${meta.coverage.municipalities} cidades com ficha no estado; a 1ª é a que ficou mais horas sem energia`;
+  const position = `Posição: ${sheet.position}ª de ${meta.coverage.municipalities} cidades com ficha no estado, ${RANK_ORDER}`;
   return [
     cityLabel(city),
     `Período: ${periodOf(meta)}`,
