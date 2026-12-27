@@ -6,6 +6,7 @@
   // Só o endereço próprio: sem workers.dev e sem endereços de prévia.
   "workers_dev": false,
   "preview_urls": false,
+  "routes": [{ "pattern": "mcp.luzometro.com.br", "custom_domain": true }],
   // Nenhum registro do que as pessoas perguntam.
   "observability": { "enabled": false }
 }
