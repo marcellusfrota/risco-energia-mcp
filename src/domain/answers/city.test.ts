@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cityNamed, reportOf } from '../../test/apiSample.ts';
+import { reportOf, withoutSheet } from '../../test/apiSample.ts';
 import { realData as data } from '../../test/realData.ts';
 import { cityAnswer, withoutSheetAnswer } from './city.ts';
 
@@ -68,15 +68,17 @@ describe('resposta de uma cidade', () => {
     expect(answer).not.toMatch(/Meses com|Causas das|Posição|NaN|null|undefined/);
   });
 
-  it('cidade sem ficha: o motivo do site e a ficha do estado', () => {
-    const answer = withoutSheetAnswer(cityNamed('Aratuba'), data);
+  it('cidade sem ficha: o motivo do site, a data dos dados e a ficha do estado', () => {
+    const answer = withoutSheetAnswer(withoutSheet('Aratuba'), data);
     expect(answer).toContain('Aratuba (CE) não tem ficha própria no Luzômetro.');
     expect(answer).toContain('chega por circuitos que atendem principalmente cidades vizinhas');
     expect(answer).toContain('https://luzometro.com.br/estado/ceara');
+    expect(answer).toContain('Fonte: dados abertos da ANEEL até 31 de outubro de 2026.');
+    expect(answer).not.toContain('Chance estimada');
     expect(answer).toContain(data.notice);
   });
 
   it('cidade que perdeu a ficha depois do arquivo: diz isso sem inventar o motivo', () => {
-    expect(withoutSheetAnswer(cityNamed('Fortaleza'), data)).toContain('Os dados atuais não têm uma ficha dela.');
+    expect(withoutSheetAnswer(withoutSheet('Fortaleza'), data)).toContain('Os dados atuais não têm uma ficha dela.');
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cityNamed, reportOf } from '../../test/apiSample.ts';
+import { reportOf, withoutSheet } from '../../test/apiSample.ts';
 import { realData as data } from '../../test/realData.ts';
 import { compareAnswer } from './compare.ts';
 
@@ -22,9 +22,31 @@ describe('comparação de cidades', () => {
   });
 
   it('cidade sem ficha entra com o motivo, e as outras aparecem', () => {
-    const answer = compareAnswer([reportOf('Fortaleza'), { city: cityNamed('Aratuba') }], data);
+    const answer = compareAnswer([reportOf('Fortaleza'), withoutSheet('Aratuba')], data);
     expect(answer).toContain('4,9');
     expect(answer).toMatch(/Aratuba \(CE\)\n- Sem ficha própria\. A energia de Aratuba chega/);
+  });
+
+  it('a chance é de um circuito típico: a cidade com mais de um circuito avisa que na cidade toda é maior', () => {
+    const one = reportOf('Caucaia');
+    const single = { ...one, sheet: { ...one.sheet, circuitCount: 1 } };
+    const [fortaleza, caucaia] = compareAnswer([reportOf('Fortaleza'), single], data).split('Caucaia (CE)');
+    expect(fortaleza).toContain(data.cityWideNote);
+    expect(caucaia).not.toContain(data.cityWideNote);
+  });
+
+  it('estados diferentes: cada fonte diz de qual estado é; no mesmo estado, uma só', () => {
+    const both = compareAnswer([reportOf('Fortaleza'), reportOf('São Paulo')], data);
+    expect(both).toMatch(/^Fonte \(CE\): dados abertos da ANEEL até .+\. Chance estimada em .+\.$/m);
+    expect(both).toMatch(/^Fonte \(SP\): dados abertos da ANEEL até .+\. Chance estimada em .+\.$/m);
+    expect(compareAnswer([reportOf('Fortaleza'), reportOf('Caucaia')], data).match(/^Fonte: /gm)).toHaveLength(1);
+  });
+
+  it('só cidades sem ficha: a data dos dados, sem falar de chance', () => {
+    const answer = compareAnswer([withoutSheet('Aratuba'), withoutSheet('Campinas')], data);
+    expect(answer).toMatch(/^Fonte \(CE\): dados abertos da ANEEL até 31 de outubro de 2026\.$/m);
+    expect(answer).toMatch(/^Fonte \(SP\): dados abertos da ANEEL até .+\.$/m);
+    expect(answer).not.toContain('hance');
   });
 
   it('a cautela e a explicação da chance também valem aqui', () => {

@@ -5,7 +5,7 @@ import type { AssistantCity } from '../../domain/assistantData.ts';
 import { findCity } from '../../domain/findCity.ts';
 import type { Tool, ToolResult } from '../../protocol/tool.ts';
 import { isCityName } from './input.ts';
-import { loadReport } from './report.ts';
+import { reportLoader } from './report.ts';
 
 const MIN = 2;
 const MAX = 4;
@@ -44,9 +44,9 @@ export function compareTool(sources: Sources): Tool {
         else problems.push(unmatchedAnswer(match, typed, data));
       }
       if (found.size < MIN) {
-        return { text: [...problems, 'Para comparar, informe pelo menos duas cidades diferentes.'].join('\n'), isError: true };
+        return { text: [...problems, 'Para comparar, informe pelo menos duas cidades diferentes.', data.notice].join('\n'), isError: true };
       }
-      const items = await Promise.all([...found.values()].map(async (city) => (await loadReport(city, sources)) ?? { city }));
+      const items = await Promise.all([...found.values()].map(reportLoader(sources)));
       return { text: [compareAnswer(items, data), ...problems].join('\n') };
     },
   };

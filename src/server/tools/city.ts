@@ -1,9 +1,9 @@
 import type { Sources } from '../../application/ports.ts';
-import { cityAnswer, withoutSheetAnswer } from '../../domain/answers/city.ts';
+import { cityAnswer, hasSheet, withoutSheetAnswer } from '../../domain/answers/city.ts';
 import { unmatchedAnswer } from '../../domain/answers/unmatched.ts';
 import type { Tool } from '../../protocol/tool.ts';
 import { CITY_NEEDED, CITY_SCHEMA, isCityName, searchCity } from './input.ts';
-import { loadReport } from './report.ts';
+import { reportLoader } from './report.ts';
 
 export function cityTool(sources: Sources): Tool {
   return {
@@ -18,9 +18,9 @@ export function cityTool(sources: Sources): Tool {
       if (!isCityName(city)) return CITY_NEEDED;
       const data = await sources.assistantData();
       const match = searchCity(data, city, state);
-      if (match.kind !== 'found') return { text: unmatchedAnswer(match, city, data) };
-      const report = await loadReport(match.city, sources);
-      return { text: report === null ? withoutSheetAnswer(match.city, data) : cityAnswer(report, data) };
+      if (match.kind !== 'found') return { text: [unmatchedAnswer(match, city, data), data.notice].join('\n') };
+      const result = await reportLoader(sources)(match.city);
+      return { text: hasSheet(result) ? cityAnswer(result, data) : withoutSheetAnswer(result, data) };
     },
   };
 }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { MetaDto, MunicipalityDto, StateDto } from '../domain/api.ts';
 import type { AssistantCity } from '../domain/assistantData.ts';
-import type { CityReport } from '../domain/answers/city.ts';
+import type { CityReport, CityWithoutSheet } from '../domain/answers/city.ts';
 import { realData } from './realData.ts';
 
 interface ApiSample {
@@ -20,6 +20,12 @@ function need<T>(value: T | undefined, what: string): T {
 }
 
 export const cityNamed = (name: string): AssistantCity => need(realData.cities.find((city) => city.name === name), name);
+
+/** Uma cidade tratada como sem ficha própria, com a data dos dados do estado dela. */
+export function withoutSheet(name: string): CityWithoutSheet {
+  const city = cityNamed(name);
+  return { city, meta: need(api.metas[city.state], city.state) };
+}
 
 /** Tudo o que a resposta de uma cidade usa, com os números da amostra. */
 export function reportOf(name: string): CityReport {

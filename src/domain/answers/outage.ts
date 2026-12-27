@@ -25,7 +25,7 @@ function guideBlock(guide: OutageGuide, data: AssistantData): string {
 
 function shortLine(guide: OutageGuide, data: AssistantData): string {
   const phone = guide.channels.find(({ href }) => href.startsWith('tel:'))?.value ?? '';
-  return `- ${guide.name}: telefone ${phone}, outros canais em ${data.site}${guide.path}`;
+  return `- ${guide.name}: telefone ${phone}, conferido em ${formatDate(guide.checkedOn)}. Outros canais e fontes: ${data.site}${guide.path}`;
 }
 
 const stateLines = (state: string, data: AssistantData) =>

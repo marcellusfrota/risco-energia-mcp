@@ -2,7 +2,7 @@ import type { MetaDto, MunicipalityDto, StateDto } from '../api.ts';
 import type { AssistantCity, AssistantData } from '../assistantData.ts';
 import { formatChance, formatList, formatNumber, formatShare, monthName } from '../format.ts';
 import { cautions } from './caution.ts';
-import { cityLabel, dataSource, ESTIMATE, periodOf, RANK_ORDER, stateUrl } from './common.ts';
+import { cityLabel, dataSource, dataUntil, ESTIMATE, periodOf, RANK_ORDER, stateUrl } from './common.ts';
 
 /** O que se sabe de uma cidade com ficha. */
 export interface CityReport {
@@ -11,6 +11,16 @@ export interface CityReport {
   readonly state: StateDto;
   readonly meta: MetaDto;
 }
+
+/** Cidade sem ficha própria: dela, só a data dos dados do estado. */
+export interface CityWithoutSheet {
+  readonly city: AssistantCity;
+  readonly meta: MetaDto;
+}
+
+export type CityResult = CityReport | CityWithoutSheet;
+
+export const hasSheet = (result: CityResult): result is CityReport => 'sheet' in result;
 
 const TOP_MONTHS = 3;
 
@@ -70,9 +80,10 @@ export function withoutSheetReason(city: AssistantCity): string {
   return city.withoutSheet ?? 'Os dados atuais não têm uma ficha dela.';
 }
 
-export function withoutSheetAnswer(city: AssistantCity, data: AssistantData): string {
+export function withoutSheetAnswer({ city, meta }: CityWithoutSheet, data: AssistantData): string {
   return [
     `${cityLabel(city)} não tem ficha própria no Luzômetro. ${withoutSheetReason(city)}`,
+    dataUntil(meta),
     `Ficha do estado: ${stateUrl(city.state, data)}`,
     `Página da cidade: ${data.site}${city.path}`,
     data.notice,

@@ -23,8 +23,14 @@ export const ESTIMATE =
 /** Diz para que lado a posição conta: "165ª de 168" sozinha não mostra se é bom ou ruim. */
 export const RANK_ORDER = 'da que ficou mais horas sem energia para a que ficou menos';
 
-export function dataSource({ forecast }: MetaDto): string {
-  return `Fonte: dados abertos da ANEEL até ${forecast.dataUntilLabel}. Chance estimada em ${forecast.todayLabel}.`;
+/** Fonte e data dos dados. `state`: a sigla, quando a resposta junta estados com datas diferentes. */
+export function dataUntil({ forecast }: MetaDto, state?: string): string {
+  return `Fonte${state === undefined ? '' : ` (${state.toUpperCase()})`}: dados abertos da ANEEL até ${forecast.dataUntilLabel}.`;
+}
+
+/** A mesma linha, com o dia em que a chance foi estimada. */
+export function dataSource(meta: MetaDto, state?: string): string {
+  return `${dataUntil(meta, state)} Chance estimada em ${meta.forecast.todayLabel}.`;
 }
 
 /** Endereço da ficha do estado da cidade. */

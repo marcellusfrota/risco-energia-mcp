@@ -3,6 +3,7 @@ import type { Sources } from '../application/ports.ts';
 import { RIGHT_TOPIC_IDS } from '../domain/assistantData.ts';
 import { allDown, apiDown, fakeSources } from '../test/fakeSources.ts';
 import { connectClient } from '../test/protocolFixtures.ts';
+import { realData } from '../test/realData.ts';
 import { createLuzometroEndpoint } from './server.ts';
 
 const UNAVAILABLE = 'Os dados do Luzômetro não responderam agora. Tente de novo em alguns minutos.';
@@ -63,6 +64,10 @@ describe('city_outages', () => {
     expect(await ask('city_outages', { city: 'Sobrau' })).toMatchObject({ isError: false, text: expect.stringContaining('Sobral (CE)') as string });
   });
 
+  it.each(['Sobrau', 'Ceará', 'Niterói (RJ)', 'Xyzabc'])('"%s", que não é cidade da base, também leva a frase de independência', async (city) => {
+    expect((await ask('city_outages', { city })).text).toContain(realData.notice);
+  });
+
   it.each([[{}], [{ city: '' }], [{ city: 12 }], [{ city: 'x'.repeat(81) }]])('entrada inválida explica o que falta: %j', async (args) => {
     expect(await ask('city_outages', args)).toEqual({ isError: true, text: 'Informe o nome da cidade, com até 80 letras.' });
   });
@@ -81,6 +86,18 @@ describe('compare_cities', () => {
     const { text, isError } = await ask('compare_cities', { cities: ['Fortaleza', 'fortaleza (CE)'] });
     expect(isError).toBe(true);
     expect(text).toContain('pelo menos duas cidades diferentes');
+    expect(text).toContain(realData.notice);
+  });
+
+  it('lê o estado e a meta uma vez por estado, e não por cidade: a comparação cabe no tempo do servidor', async () => {
+    const reads: string[] = [];
+    const base = fakeSources();
+    const { text } = await ask('compare_cities', { cities: ['Fortaleza', 'Caucaia', 'São Paulo'] }, {
+      state: (uf) => { reads.push(`state ${uf}`); return base.state(uf); },
+      meta: (uf) => { reads.push(`meta ${uf}`); return base.meta(uf); },
+    });
+    expect(text).toContain('São Paulo (SP)');
+    expect(reads.sort()).toEqual(['meta ce', 'meta sp', 'state ce', 'state sp']);
   });
 
   it.each([[{}], [{ cities: ['Fortaleza'] }], [{ cities: 'Fortaleza, Sobral' }], [{ cities: ['a', 'b', 'c', 'd', 'e'] }], [{ cities: ['Fortaleza', 3] }]])(
