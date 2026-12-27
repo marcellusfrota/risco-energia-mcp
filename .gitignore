@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.vite/
+
+# ---------- Documentação: só local ----------
+*.md
+!/README.md
+
+# ---------- Cloudflare ----------
+.wrangler/
+.dev.vars*
