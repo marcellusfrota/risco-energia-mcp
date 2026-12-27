@@ -11,6 +11,11 @@ export interface SourceUrls {
 
 const WITHOUT_SHEET = 'municipality_without_sheet';
 
+/** Tira da ficha a lista de circuitos e a perspectiva da quadra: em São Paulo são 153 KB que nenhuma resposta usa. */
+function withoutCircuits(raw: unknown): MunicipalityDto {
+  return { ...(raw as MunicipalityDto), circuits: undefined, season: undefined } as MunicipalityDto;
+}
+
 /** Lê a API pública e o arquivo do site. Os endereços são fixos: nada do que a pessoa escreve entra neles. */
 export function httpSources(deps: JsonDeps, { api, site }: SourceUrls): Sources {
   // O arquivo já lido fica na memória do servidor: abrir 183 KB a cada pedido gasta o tempo de CPU.
@@ -41,7 +46,7 @@ export function httpSources(deps: JsonDeps, { api, site }: SourceUrls): Sources 
     municipality: async (code) => {
       if (!/^\d{7}$/.test(code)) throw new Error('Código de município inválido.');
       try {
-        return await get<MunicipalityDto>(`${api}/v1/municipalities/${code}`);
+        return await get(`${api}/v1/municipalities/${code}`, withoutCircuits);
       } catch (error) {
         if (error instanceof NotFoundReply) return null;
         throw error;

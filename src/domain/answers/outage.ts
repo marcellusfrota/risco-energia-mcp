@@ -1,6 +1,8 @@
 import type { AssistantCity, AssistantData, OutageGuide } from '../assistantData.ts';
 import { formatDate } from '../format.ts';
+import type { CityMatch } from '../findCity.ts';
 import { cityLabel, sourceLine } from './common.ts';
+import { unmatchedAnswer } from './unmatched.ts';
 
 type Channel = OutageGuide['channels'][number];
 
@@ -26,6 +28,9 @@ function shortLine(guide: OutageGuide, data: AssistantData): string {
   return `- ${guide.name}: telefone ${phone}, outros canais em ${data.site}${guide.path}`;
 }
 
+const stateLines = (state: string, data: AssistantData) =>
+  data.outage.guides.filter((guide) => guide.state === state).map((guide) => shortLine(guide, data));
+
 /** Como avisar a falta: a distribuidora da cidade, as duas que a dividem ou, sem nenhuma na base, as do estado. */
 export function outageAnswer(city: AssistantCity, data: AssistantData): string {
   const guides = data.outage.guides.filter((guide) => city.distributors.includes(guide.code));
@@ -34,7 +39,7 @@ export function outageAnswer(city: AssistantCity, data: AssistantData): string {
     return [
       ...start,
       `Não temos a distribuidora de ${city.name} na nossa base. Veja o nome na conta de luz e escolha na lista:`,
-      ...data.outage.guides.filter((guide) => guide.state === city.state).map((guide) => shortLine(guide, data)),
+      ...stateLines(city.state, data),
       data.outage.notice,
     ].join('\n');
   }
@@ -46,4 +51,13 @@ export function outageAnswer(city: AssistantCity, data: AssistantData): string {
     '',
     data.outage.notice,
   ].join('\n');
+}
+
+/** Cidade não achada: a segurança vem do mesmo jeito; só com o estado, vão as distribuidoras dele. */
+export function unmatchedOutageAnswer(match: Exclude<CityMatch, { readonly kind: 'found' }>, typed: string, data: AssistantData): string {
+  const { safety, path, notice } = data.outage;
+  const help = match.kind === 'state'
+    ? [`Distribuidoras (${match.state.name}). O nome da sua está na conta de luz:`, ...stateLines(match.state.code, data)]
+    : [unmatchedAnswer(match, typed, data), `O nome da distribuidora está na conta de luz. Canais das que conhecemos: ${data.site}${path}`];
+  return [safety, ...help, notice].join('\n');
 }

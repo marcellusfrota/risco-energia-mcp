@@ -27,6 +27,10 @@ describe('busca da cidade', () => {
 
   it('nome com erro ou pela metade vira opções, no máximo cinco, sem escolher pela pessoa', () => {
     expect(optionNames('Sobrau')).toContain('Sobral');
+    // Erro na primeira letra, ou ela faltando, também acha.
+    expect(optionNames('Zobral')).toContain('Sobral');
+    expect(optionNames('ortaleza')).toContain('Fortaleza');
+    expect(optionNames('Fortalesa')).toEqual(['Fortaleza']);
     expect(optionNames('Juazeiro')).toContain('Juazeiro do Norte');
     expect(optionNames('santa')).toHaveLength(5);
     expect(optionNames('campos')).toContain('Campos do Jordão');

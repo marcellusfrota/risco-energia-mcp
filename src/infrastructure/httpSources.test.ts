@@ -34,6 +34,15 @@ describe('dados pela API e pelo site', () => {
     await expect(sources.municipality('3500000')).rejects.toThrow(SourceUnavailableError);
   });
 
+  it('a cópia da ficha guarda só o que a resposta usa, sem a lista de circuitos', async () => {
+    const url = `${API}/municipalities/3550308`;
+    const web = fakeWeb({ [url]: () => Response.json({ name: 'São Paulo', hours: 5, circuits: [{ code: 'X' }], season: {} }) });
+    expect(await httpSources(web.deps, urls).municipality('3550308')).toEqual({ name: 'São Paulo', hours: 5 });
+    await web.settle();
+    expect(await web.stored.get(url)?.clone().json()).toEqual({ name: 'São Paulo', hours: 5 });
+    expect(await httpSources(web.deps, urls).municipality('3550308')).toEqual({ name: 'São Paulo', hours: 5 });
+  });
+
   it('cidade que perdeu a ficha: não volta à cópia antiga', async () => {
     let reply = () => Response.json({ name: 'Fortaleza' });
     const web = fakeWeb({ [`${API}/municipalities/2304400`]: () => reply() });

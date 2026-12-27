@@ -17,7 +17,27 @@ const MAX_TYPED = 80;
 const MAX_OPTIONS = 5;
 const MISSING: CityMatch = { kind: 'missing' };
 
-const slugOf = (city: AssistantCity) => city.path.slice(city.path.lastIndexOf('/') + 1);
+const slugs = new WeakMap<AssistantData, readonly string[]>();
+
+/** O nome de cada cidade como no endereço, na ordem de `cities`. Uma vez por arquivo lido: refazer a cada busca custa mais que ela. */
+function citySlugs(data: AssistantData): readonly string[] {
+  const known = slugs.get(data);
+  if (known !== undefined) return known;
+  const list = data.cities.map(({ path }) => path.slice(path.lastIndexOf('/') + 1));
+  slugs.set(data, list);
+  return list;
+}
+
+/** As cidades com exatamente esse nome (podem estar em estados diferentes). */
+function citiesNamed(data: AssistantData, slug: string): readonly AssistantCity[] {
+  const list = citySlugs(data);
+  const found: AssistantCity[] = [];
+  for (let i = list.indexOf(slug); i >= 0; i = list.indexOf(slug, i + 1)) {
+    const city = data.cities[i];
+    if (city !== undefined) found.push(city);
+  }
+  return found;
+}
 
 /** Separa "Campinas - SP", "Campinas (SP)", "Campinas, São Paulo" e "campinas sp" em nome e estado. */
 function splitState(typed: string): { readonly slug: string; readonly state: string | null } {
@@ -31,18 +51,31 @@ function splitState(typed: string): { readonly slug: string; readonly state: str
   return short === null ? { slug, state: null } : { slug: short[1] ?? '', state: short[2] ?? null };
 }
 
+/** Filtro barato antes da conta de distância: a mesma inicial, ou o que vem depois dela, se o erro está nela. */
+function looksLike(name: string, typed: string): boolean {
+  return name.startsWith(typed.slice(0, 1)) || name.startsWith(typed.slice(1, 3), 1) || name.startsWith(typed.slice(0, 2), 1);
+}
+
 /** Começo do nome primeiro, depois um trecho; sem nenhum, os nomes a até duas letras de distância. */
-function similar(cities: readonly AssistantCity[], slug: string): readonly AssistantCity[] {
+function similar(data: AssistantData, slug: string, state: string | null): readonly AssistantCity[] {
   if (slug.length < 3) return [];
-  const starts = cities.filter((city) => slugOf(city).startsWith(slug));
-  const contains = cities.filter((city) => slugOf(city).includes(slug, 1) && !starts.includes(city));
-  if (starts.length + contains.length > 0) return [...starts, ...contains];
+  const names = citySlugs(data);
+  const starts: AssistantCity[] = [];
+  const contains: AssistantCity[] = [];
+  const near: { readonly city: AssistantCity; readonly distance: number }[] = [];
   const limit = slug.length < 6 ? 1 : 2;
-  return cities
-    .map((city) => ({ city, distance: editDistance(slug, slugOf(city), limit) }))
-    .filter(({ distance }) => distance <= limit)
-    .sort((a, b) => a.distance - b.distance)
-    .map(({ city }) => city);
+  data.cities.forEach((city, i) => {
+    const name = names[i] ?? '';
+    if (state !== null && city.state !== state) return;
+    if (name.startsWith(slug)) starts.push(city);
+    else if (name.includes(slug)) contains.push(city);
+    else if (looksLike(name, slug)) {
+      const distance = editDistance(slug, name, limit);
+      if (distance <= limit) near.push({ city, distance });
+    }
+  });
+  if (starts.length + contains.length > 0) return [...starts, ...contains];
+  return near.sort((a, b) => a.distance - b.distance).map(({ city }) => city);
 }
 
 /** Acha a cidade pelo nome escrito; nome parecido vira opção, nunca uma escolha nossa. */
@@ -52,7 +85,7 @@ export function findCity(data: AssistantData, typed: string, state?: 'CE' | 'SP'
   if (written !== null && !data.states.some((s) => s.code === written)) return { kind: 'outside' };
   const wanted = written ?? state?.toLowerCase() ?? null;
 
-  const named = data.cities.filter((city) => slugOf(city) === slug);
+  const named = citiesNamed(data, slug);
   const exact = named.filter((city) => wanted === null || city.state === wanted);
   const [only] = exact;
   if (only !== undefined && exact.length === 1) return { kind: 'found', city: only };
@@ -63,6 +96,6 @@ export function findCity(data: AssistantData, typed: string, state?: 'CE' | 'SP'
     const covered = data.states.find((s) => s.code === alone);
     return covered === undefined ? { kind: 'outside' } : { kind: 'state', state: covered };
   }
-  const options = similar(wanted === null ? data.cities : data.cities.filter((city) => city.state === wanted), slug);
+  const options = similar(data, slug, wanted);
   return options.length === 0 ? MISSING : { kind: 'options', cities: options.slice(0, MAX_OPTIONS) };
 }

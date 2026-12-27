@@ -55,14 +55,16 @@ async function download<T>(url: string, deps: JsonDeps, read: (raw: unknown) => 
   }
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const text = await response.text();
-  const value = read(JSON.parse(text));
-  saveCopy(url, text, deps);
+  const raw: unknown = JSON.parse(text);
+  const value = read(raw);
+  saveCopy(url, value === raw ? text : JSON.stringify(value), deps);
   return value;
 }
 
 /**
  * Lê um JSON com cópia guardada: até 1 hora, só a cópia; depois, busca de novo e, se a origem falhar,
- * vale a cópia de até 7 dias. `read` confere o conteúdo antes de ele virar cópia.
+ * vale a cópia de até 7 dias. `read` confere ou recorta o conteúdo antes de ele virar cópia; recebe
+ * também a cópia, então precisa aceitar o que ele mesmo devolveu.
  */
 export async function cachedJson<T = unknown>(url: string, deps: JsonDeps, read: (raw: unknown) => T = (raw) => raw as T): Promise<T> {
   const copy = await readCopy(url, deps);
