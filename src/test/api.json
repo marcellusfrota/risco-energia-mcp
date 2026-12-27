@@ -1,0 +1,368 @@
+{
+ "municipalities": {
+  "2303709": {
+   "code": "2303709",
+   "name": "Caucaia",
+   "state": "ce",
+   "circuitCount": 24,
+   "hours": 10.3,
+   "interruptions": 6.69,
+   "position": 143,
+   "chances": {
+    "week": 0.514,
+    "month": 0.94
+   },
+   "monthShares": [
+    0.1221,
+    0.1034,
+    0.1673,
+    0.0957,
+    0.0858,
+    0.0659,
+    0.0483,
+    0.0762,
+    0.0444,
+    0.0562,
+    0.052,
+    0.0826
+   ],
+   "causeShares": [
+    0.3823,
+    0.3628,
+    0.2134,
+    0.0415
+   ],
+   "distributors": [
+    {
+     "code": "enel_ce",
+     "name": "Enel CE"
+    }
+   ]
+  },
+  "2304400": {
+   "code": "2304400",
+   "name": "Fortaleza",
+   "state": "ce",
+   "circuitCount": 168,
+   "hours": 4.9,
+   "interruptions": 3.6,
+   "position": 165,
+   "chances": {
+    "week": 0.371,
+    "month": 0.815
+   },
+   "monthShares": [
+    0.1212,
+    0.1097,
+    0.1832,
+    0.0855,
+    0.0771,
+    0.0579,
+    0.0512,
+    0.0838,
+    0.041,
+    0.0586,
+    0.0605,
+    0.0703
+   ],
+   "causeShares": [
+    0.3117,
+    0.4991,
+    0.1467,
+    0.0425
+   ],
+   "distributors": [
+    {
+     "code": "enel_ce",
+     "name": "Enel CE"
+    }
+   ]
+  },
+  "3508504": {
+   "code": "3508504",
+   "name": "Caçapava",
+   "state": "sp",
+   "circuitCount": 15,
+   "hours": 5.6,
+   "interruptions": 2.84,
+   "position": 186,
+   "chances": {
+    "week": 0.487,
+    "month": 0.861
+   },
+   "monthShares": [
+    0.1989,
+    0.1261,
+    0.1162,
+    0.0336,
+    0.0431,
+    0.0321,
+    0.0279,
+    0.0321,
+    0.0549,
+    0.0903,
+    0.1163,
+    0.1284
+   ],
+   "causeShares": [
+    0.6717,
+    0.2756,
+    0.0182,
+    0.0345
+   ],
+   "distributors": [
+    {
+     "code": "edp_sp",
+     "name": "EDP SP"
+    }
+   ]
+  },
+  "3550308": {
+   "code": "3550308",
+   "name": "São Paulo",
+   "state": "sp",
+   "circuitCount": 1090,
+   "hours": 5.0,
+   "interruptions": 3.54,
+   "position": 216,
+   "chances": {
+    "week": 0.482,
+    "month": 0.862
+   },
+   "monthShares": [
+    0.1048,
+    0.0808,
+    0.0757,
+    0.0335,
+    0.0341,
+    0.0326,
+    0.042,
+    0.0474,
+    0.0552,
+    0.1565,
+    0.1636,
+    0.1737
+   ],
+   "causeShares": [
+    0.5159,
+    0.3505,
+    0.0978,
+    0.0358
+   ],
+   "distributors": [
+    {
+     "code": "enel_sp",
+     "name": "Enel SP"
+    }
+   ]
+  }
+ },
+ "states": {
+  "ce": {
+   "circuitCount": 702,
+   "hours": 13.4,
+   "interruptions": 6.87
+  },
+  "sp": {
+   "circuitCount": 3920,
+   "hours": 5.2,
+   "interruptions": 3.13
+  }
+ },
+ "metas": {
+  "ce": {
+   "notice": "São estimativas de um projeto independente de pesquisa, feitas com dados públicos, sem relação com a distribuidora nem com a ANEEL. Se a luz faltou agora, use os canais de atendimento da distribuidora.",
+   "forecast": {
+    "weekLabel": "28 de dezembro de 2026 a 3 de janeiro de 2027",
+    "monthLabel": "janeiro de 2027",
+    "dataUntilLabel": "31 de outubro de 2026",
+    "todayLabel": "26 de dezembro de 2026"
+   },
+   "sheet": {
+    "label": "novembro de 2025 a outubro de 2026",
+    "excludedLabel": null
+   },
+   "monthProfile": {
+    "label": "2018 a 2025"
+   },
+   "causes": [
+    {
+     "key": "Meio ambiente",
+     "name": "Natureza"
+    },
+    {
+     "key": "Próprias do sistema",
+     "name": "Problemas na própria rede"
+    },
+    {
+     "key": "Terceiros",
+     "name": "Ações de terceiros"
+    },
+    {
+     "key": "Outras",
+     "name": "Outras causas"
+    }
+   ],
+   "coverage": {
+    "municipalities": 168
+   },
+   "state": {
+    "code": "ce",
+    "abbreviation": "CE",
+    "name": "Ceará"
+   },
+   "distributors": [
+    {
+     "code": "enel_ce",
+     "name": "Enel CE",
+     "notes": {
+      "week": [],
+      "month": []
+     }
+    }
+   ]
+  },
+  "sp": {
+   "notice": "São estimativas de um projeto independente de pesquisa, feitas com dados públicos, sem relação com as distribuidoras nem com a ANEEL. Se a luz faltou agora, use os canais de atendimento da sua distribuidora.",
+   "forecast": {
+    "weekLabel": "28 de dezembro de 2026 a 3 de janeiro de 2027",
+    "monthLabel": "janeiro de 2027",
+    "dataUntilLabel": "31 de outubro de 2026",
+    "todayLabel": "22 de dezembro de 2026"
+   },
+   "sheet": {
+    "label": "janeiro a outubro de 2026",
+    "excludedLabel": "setembro de 2026"
+   },
+   "monthProfile": {
+    "label": "2018 a 2025"
+   },
+   "causes": [
+    {
+     "key": "Meio ambiente",
+     "name": "Natureza"
+    },
+    {
+     "key": "Próprias do sistema",
+     "name": "Problemas na própria rede"
+    },
+    {
+     "key": "Terceiros",
+     "name": "Ações de terceiros"
+    },
+    {
+     "key": "Outras",
+     "name": "Outras causas"
+    }
+   ],
+   "coverage": {
+    "municipalities": 411
+   },
+   "state": {
+    "code": "sp",
+    "abbreviation": "SP",
+    "name": "São Paulo"
+   },
+   "distributors": [
+    {
+     "code": "enel_sp",
+     "name": "Enel SP",
+     "notes": {
+      "week": [],
+      "month": []
+     }
+    },
+    {
+     "code": "cpfl_paulista",
+     "name": "CPFL Paulista",
+     "notes": {
+      "week": [
+       {
+        "criterion": "roc_auc",
+        "value": 0.697,
+        "limit": 0.7
+       }
+      ],
+      "month": []
+     }
+    },
+    {
+     "code": "elektro",
+     "name": "Neoenergia Elektro",
+     "notes": {
+      "week": [],
+      "month": []
+     }
+    },
+    {
+     "code": "edp_sp",
+     "name": "EDP SP",
+     "notes": {
+      "week": [
+       {
+        "criterion": "ece",
+        "value": 0.042,
+        "limit": 0.03
+       }
+      ],
+      "month": [
+       {
+        "criterion": "ece",
+        "value": 0.052,
+        "limit": 0.05
+       }
+      ]
+     }
+    },
+    {
+     "code": "cpfl_piratininga",
+     "name": "CPFL Piratininga",
+     "notes": {
+      "week": [],
+      "month": [
+       {
+        "criterion": "ece",
+        "value": 0.059,
+        "limit": 0.05
+       }
+      ]
+     }
+    },
+    {
+     "code": "cpfl_santa_cruz",
+     "name": "CPFL Santa Cruz",
+     "notes": {
+      "week": [],
+      "month": [
+       {
+        "criterion": "ece",
+        "value": 0.061,
+        "limit": 0.05
+       }
+      ]
+     }
+    },
+    {
+     "code": "energisa_sul_sudeste",
+     "name": "Energisa Sul-Sudeste",
+     "notes": {
+      "week": [
+       {
+        "criterion": "ece",
+        "value": 0.035,
+        "limit": 0.03
+       }
+      ],
+      "month": [
+       {
+        "criterion": "ece",
+        "value": 0.089,
+        "limit": 0.05
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
