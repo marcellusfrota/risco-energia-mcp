@@ -1,0 +1,29 @@
+import type { AssistantCity, AssistantData, Source } from '../assistantData.ts';
+import type { MetaDto } from '../api.ts';
+
+/** "Fortaleza (CE)". */
+export function cityLabel(city: AssistantCity): string {
+  return `${city.name} (${city.state.toUpperCase()})`;
+}
+
+/** Período da ficha, com o mês que ficou de fora. */
+export function periodOf({ sheet }: MetaDto): string {
+  return sheet.excludedLabel === null ? sheet.label : `${sheet.label}, sem ${sheet.excludedLabel}`;
+}
+
+export function sourceLine(sources: readonly Source[]): string {
+  const list = sources.map((source) => `${source.label} (${source.url})`).join('; ');
+  return `${sources.length === 1 ? 'Fonte' : 'Fontes'}: ${list}`;
+}
+
+export const ESTIMATE = 'Estimativa, não é aviso oficial, e não diz se há falta de luz agora.';
+
+export function dataSource({ forecast }: MetaDto): string {
+  return `Fonte: dados abertos da ANEEL até ${forecast.dataUntilLabel}. Chance estimada em ${forecast.todayLabel}.`;
+}
+
+/** Endereço da ficha do estado da cidade. */
+export function stateUrl(stateCode: string, data: AssistantData): string {
+  const path = data.states.find((state) => state.code === stateCode)?.path ?? '';
+  return `${data.site}${path}`;
+}

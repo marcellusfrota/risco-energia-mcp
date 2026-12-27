@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { cityNamed } from '../../test/apiSample.ts';
+import { realData as data } from '../../test/realData.ts';
+import { outageAnswer } from './outage.ts';
+
+describe('estou sem luz', () => {
+  it('uma distribuidora: segurança antes dos telefones, canais, passos, data e fonte', () => {
+    const answer = outageAnswer(cityNamed('Fortaleza'), data);
+    expect(answer.indexOf('Fio partido ou caído?')).toBeLessThan(answer.indexOf('0800'));
+    expect(answer).toContain('- WhatsApp: (21) 99601-9608 (https://wa.me/5521996019608)');
+    // O telefone já está escrito: o endereço de discagem ao lado só repetiria o número.
+    expect(answer).not.toMatch(/\((tel|sms):/);
+    expect(answer).toContain('No aplicativo da Enel CE');
+    expect(answer).toContain('1. Guarde o número do protocolo');
+    expect(answer).toContain('Contatos conferidos em 27/12/2026.');
+    expect(answer).toContain('https://luzometro.com.br/sem-luz/enel-ce');
+    expect(answer).toContain(data.outage.notice);
+    expect(answer).not.toContain('Veja na conta de luz qual é a sua');
+  });
+
+  it('duas distribuidoras: os dois guias, e a pessoa olha a conta', () => {
+    const answer = outageAnswer(cityNamed('Praia Grande'), data);
+    expect(answer).toContain('Duas distribuidoras atendem Praia Grande. Veja na conta de luz qual é a sua.');
+    expect(answer).toContain('Avise a CPFL Piratininga');
+    expect(answer).toContain('Avise a Neoenergia Elektro');
+  });
+
+  it('sem distribuidora na base: as do estado, com o telefone de cada uma', () => {
+    const answer = outageAnswer(cityNamed('Holambra'), data);
+    expect(answer).toContain('Não temos a distribuidora de Holambra na nossa base.');
+    expect(answer.match(/^- .+: telefone 0800/gm)).toHaveLength(7);
+    expect(answer).not.toContain('Enel CE');
+  });
+});
