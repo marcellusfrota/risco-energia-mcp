@@ -34,7 +34,8 @@ describe('estou sem luz', () => {
   it('sem distribuidora na base: as do estado, com o telefone, a data da conferência e a página das fontes de cada uma', () => {
     const answer = outageAnswer(cityNamed('Holambra'), data);
     expect(answer).toContain('Não temos a distribuidora de Holambra na nossa base.');
-    expect(answer.match(/^- .+: telefone 0800.*, conferido em 27\/12\/2026\. Outros canais e fontes: https:.+$/gm)).toHaveLength(7);
+    expect(answer.match(/^- .+: telefone 0800.*, conferido em \d{2}\/12\/2026\. Outros canais e fontes: https:.+$/gm)).toHaveLength(7);
+    expect(answer).toMatch(/^- EDP SP: .*conferido em 28\/12\/2026\./m);
     expect(answer).not.toContain('Enel CE');
   });
 });
