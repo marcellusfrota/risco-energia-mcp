@@ -2,7 +2,7 @@ import type { MetaDto, MunicipalityDto, StateDto } from '../api.ts';
 import type { AssistantCity, AssistantData } from '../assistantData.ts';
 import { capitalize, formatChance, formatList, formatNumber, formatShare, monthName } from '../format.ts';
 import { cautions } from './caution.ts';
-import { cityLabel, dataSource, dataUntil, durationRule, ESTIMATE, periodOf, RANK_ORDER, stateNote, stateUrl } from './common.ts';
+import { cityLabel, dataSource, dataUntil, dfRegionHint, durationRule, ESTIMATE, periodOf, RANK_ORDER, stateNote, stateUrl } from './common.ts';
 
 /** O que se sabe de uma cidade com ficha. */
 export interface CityReport {
@@ -58,6 +58,7 @@ export function cityAnswer(report: CityReport, data: AssistantData): string {
   const position = `Posição: ${sheet.position}ª de ${meta.coverage.municipalities} cidades com ficha no estado, ${RANK_ORDER}`;
   return [
     cityLabel(city),
+    ...dfRegionHint(city, data),
     ...(note === null ? [] : [note]),
     `Período: ${periodOf(meta)}`,
     `Horas sem energia por consumidor, em média: ${formatNumber(sheet.hours)}${inState(state.hours)}`,
@@ -87,6 +88,7 @@ export function withoutSheetReason(city: AssistantCity): string {
 export function withoutSheetAnswer({ city, meta }: CityWithoutSheet, data: AssistantData): string {
   return [
     `${cityLabel(city)} não tem ficha própria no Luzômetro. ${withoutSheetReason(city)}`,
+    ...dfRegionHint(city, data),
     dataUntil(meta),
     `Ficha do estado: ${stateUrl(city.state, data)}`,
     `Página da cidade: ${data.site}${city.path}`,

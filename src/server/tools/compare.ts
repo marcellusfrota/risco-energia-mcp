@@ -1,4 +1,5 @@
 import type { Sources } from '../../application/ports.ts';
+import { stateNotes } from '../../domain/answers/common.ts';
 import { compareAnswer } from '../../domain/answers/compare.ts';
 import { unmatchedAnswer } from '../../domain/answers/unmatched.ts';
 import type { AssistantCity } from '../../domain/assistantData.ts';
@@ -44,7 +45,8 @@ export function compareTool(sources: Sources): Tool {
         else problems.push(unmatchedAnswer(match, typed, data));
       }
       if (found.size < MIN) {
-        return { text: [...problems, 'Para comparar, informe pelo menos duas cidades diferentes.', data.notice].join('\n'), isError: true };
+        const why = stateNotes([...found.values()], data);
+        return { text: [...problems, ...why, 'Para comparar, informe pelo menos duas cidades diferentes.', data.notice].join('\n'), isError: true };
       }
       const items = await Promise.all([...found.values()].map(reportLoader(sources)));
       return { text: [compareAnswer(items, data), ...problems].join('\n') };

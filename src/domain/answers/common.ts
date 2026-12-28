@@ -1,5 +1,7 @@
 import type { AssistantCity, AssistantData, Source } from '../assistantData.ts';
 import type { MetaDto } from '../api.ts';
+import { DF, isDfRegion } from '../dfRegions.ts';
+import { slugify } from '../format.ts';
 
 /** "Fortaleza (CE)". */
 export function cityLabel(city: AssistantCity): string {
@@ -43,6 +45,20 @@ export function stateUrl(code: string, data: AssistantData): string {
 /** Por que o estado aparece como uma cidade só; nula nos outros, onde a cidade tem posição e média do estado para comparar. */
 export function stateNote(code: string, data: AssistantData): string | null {
   return stateOf(code, data)?.note ?? null;
+}
+
+/** As frases dos estados de uma cidade só que aparecem na lista, uma vez cada. */
+export function stateNotes(cities: readonly AssistantCity[], data: AssistantData): readonly string[] {
+  return [...new Set(cities.map((city) => stateNote(city.state, data)).filter((note) => note !== null))];
+}
+
+/**
+ * Cruzeiro, Guará e São Sebastião são cidades de São Paulo e regiões do Distrito Federal. Vale a cidade, mas
+ * quem mora na região receberia os dados e os telefones errados sem perceber.
+ */
+export function dfRegionHint(city: AssistantCity, data: AssistantData): string[] {
+  if (city.state === DF || !isDfRegion(slugify(city.name)) || stateNote(DF, data) === null) return [];
+  return [`${city.name} também é uma região do Distrito Federal. Se for essa, pergunte por Brasília (DF).`];
 }
 
 /** "só entram interrupções de 3 minutos ou mais"; nula onde entram todas. */

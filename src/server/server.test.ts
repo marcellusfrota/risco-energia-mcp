@@ -101,6 +101,13 @@ describe('compare_cities', () => {
     expect(text).toContain(realData.notice);
   });
 
+  it('duas regiões do Distrito Federal são a mesma cidade nos dados: a resposta diz por quê, uma vez', async () => {
+    const { text, isError } = await ask('compare_cities', { cities: ['Taguatinga (DF)', 'Ceilândia (DF)'] });
+    expect(isError).toBe(true);
+    expect(text).toContain('pelo menos duas cidades diferentes');
+    expect(text.match(/Os dados tratam o Distrito Federal como uma cidade só\./g)).toHaveLength(1);
+  });
+
   it('lê o estado e a meta uma vez por estado, e não por cidade: a comparação cabe no tempo do servidor', async () => {
     const reads: string[] = [];
     const base = fakeSources();

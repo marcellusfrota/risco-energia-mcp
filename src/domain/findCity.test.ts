@@ -26,7 +26,8 @@ describe('busca da cidade', () => {
     expect(findCity(data, typed)).toEqual({ kind: 'outside' });
   });
 
-  it.each(['Distrito Federal', 'DF', 'Taguatinga (DF)', 'ceilandia df', 'Estrutural, Distrito Federal', 'Cruzeiro (DF)'])(
+  it.each(['Distrito Federal', 'DF', 'Taguatinga (DF)', 'ceilandia df', 'Estrutural, Distrito Federal', 'Cruzeiro (DF)',
+    'SCIA/Estrutural (DF)', 'Sudoeste/Octogonal - DF', 'Sol Nascente/Pôr do Sol (DF)', 'Sobradinho 2 (DF)', 'Riacho Fundo 1 (DF)'])(
     '"%s" é Brasília: nos dados, o Distrito Federal é uma cidade só', (typed) => {
       expect(findCity(data, typed)).toMatchObject({ kind: 'found', city: { code: '5300108' } });
     },
@@ -35,6 +36,8 @@ describe('busca da cidade', () => {
   it('região do Distrito Federal sem o estado: Brasília entra nas opções, sem escolher pela pessoa', () => {
     expect(optionNames('Taguatinga')).toContain('Brasília');
     expect(optionNames('Águas Claras')).toContain('Brasília');
+    expect(optionNames('SCIA/Estrutural')).toEqual(['Brasília']);
+    expect(optionNames('Sobradinho 2')).toContain('Brasília');
     // Existe também no Rio Grande do Sul, e parecida no Espírito Santo.
     expect(optionNames('Santa Maria')).toEqual(expect.arrayContaining(['Brasília', 'Santa Maria de Jetibá']));
     // Nome de cidade da base vale antes do nome da região.

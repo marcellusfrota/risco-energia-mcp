@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cityNamed } from '../../test/apiSample.ts';
-import { realData as data } from '../../test/realData.ts';
+import { realData as data, twoStates } from '../../test/realData.ts';
 import { outageAnswer } from './outage.ts';
 
 describe('estou sem luz', () => {
@@ -22,6 +22,16 @@ describe('estou sem luz', () => {
     const answer = outageAnswer(cityNamed('Brasília'), data);
     expect(answer).toContain('Avise a Neoenergia Brasília:');
     expect(answer).toContain('- Telefone: 116');
+  });
+
+  it('Guará é cidade de São Paulo e região do Distrito Federal: a resposta avisa antes dos telefones', () => {
+    const answer = outageAnswer(cityNamed('Guará'), data);
+    const hint = 'Guará também é uma região do Distrito Federal. Se for essa, pergunte por Brasília (DF).';
+    expect(answer).toContain(hint);
+    expect(answer.indexOf(hint)).toBeLessThan(answer.indexOf('0800'));
+    expect(outageAnswer(cityNamed('Guará'), twoStates)).not.toContain('Distrito Federal');
+    expect(outageAnswer(cityNamed('Fortaleza'), data)).not.toContain('Distrito Federal');
+    expect(outageAnswer(cityNamed('Brasília'), data)).not.toContain('também é uma região');
   });
 
   it('duas distribuidoras: os dois guias, e a pessoa olha a conta', () => {

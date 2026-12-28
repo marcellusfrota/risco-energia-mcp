@@ -1,7 +1,7 @@
 import type { AssistantCity, AssistantData, OutageGuide } from '../assistantData.ts';
 import { formatDate } from '../format.ts';
 import type { CityMatch } from '../findCity.ts';
-import { cityLabel, sourceLine } from './common.ts';
+import { cityLabel, dfRegionHint, sourceLine } from './common.ts';
 import { unmatchedAnswer } from './unmatched.ts';
 
 type Channel = OutageGuide['channels'][number];
@@ -34,7 +34,7 @@ const stateLines = (state: string, data: AssistantData) =>
 /** Como avisar a falta: a distribuidora da cidade, as duas que a dividem ou, sem nenhuma na base, as do estado. */
 export function outageAnswer(city: AssistantCity, data: AssistantData): string {
   const guides = data.outage.guides.filter((guide) => city.distributors.includes(guide.code));
-  const start = [`Sem luz em ${cityLabel(city)}`, data.outage.safety, data.outage.haveBill];
+  const start = [`Sem luz em ${cityLabel(city)}`, ...dfRegionHint(city, data), data.outage.safety, data.outage.haveBill];
   if (guides.length === 0) {
     return [
       ...start,
