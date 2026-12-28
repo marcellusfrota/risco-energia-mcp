@@ -56,6 +56,24 @@ describe('resposta de uma cidade', () => {
     expect(answer).not.toContain(data.cityWideNote);
   });
 
+  it('Brasília: a frase do Distrito Federal no lugar da posição e da comparação com o estado', () => {
+    const answer = cityAnswer(reportOf('Brasília'), data);
+    expect(answer.split('\n').slice(0, 5)).toEqual([
+      'Brasília (DF)',
+      'Os dados tratam o Distrito Federal como uma cidade só. Taguatinga, Ceilândia e as outras regiões entram no mesmo número.',
+      'Período: novembro de 2025 a outubro de 2026',
+      'Horas sem energia por consumidor, em média: 6,5',
+      'Interrupções por consumidor, em média: 4,2',
+    ]);
+    expect(answer).not.toMatch(/Posição|no estado/);
+    expect(answer).toContain('https://luzometro.com.br/cidade/brasilia');
+  });
+
+  it('duração mínima: dita onde ela vale, e só lá', () => {
+    expect(cityAnswer(reportOf('Vitória'), data)).toContain('Só entram interrupções de 3 minutos ou mais.');
+    expect(cityAnswer(reportOf('Fortaleza'), data)).not.toContain('minutos');
+  });
+
   it('número que falta aparece como "sem dado", e parcela que falta some', () => {
     const report = reportOf('Fortaleza');
     const sheet = {

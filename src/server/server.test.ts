@@ -33,6 +33,16 @@ describe('as quatro consultas', () => {
     expect(JSON.stringify(result.content)).toContain('Fortaleza (CE)');
   });
 
+  it('as consultas por cidade e a apresentação citam os quatro estados, e o esquema aceita as siglas', async () => {
+    const client = await connectClient(createLuzometroEndpoint(fakeSources()), 'legacy');
+    const { tools } = await client.listTools();
+    const cited = /Ceará, do Distrito Federal, do Espírito Santo (e|ou) de São Paulo/;
+    for (const name of ['city_outages', 'compare_cities']) expect(tools.find((tool) => tool.name === name)?.description).toMatch(cited);
+    expect(tools.find((tool) => tool.name === 'no_power_help')?.description).toMatch(/no Ceará, no Distrito Federal, no Espírito Santo ou em São Paulo/);
+    expect(client.getInstructions()).toMatch(cited);
+    expect(tools[0]?.inputSchema).toMatchObject({ properties: { state: { enum: ['CE', 'DF', 'ES', 'SP'] } } });
+  });
+
   it('as descrições dizem o que a consulta não faz', async () => {
     const client = await connectClient(createLuzometroEndpoint(fakeSources()), 'modern');
     const { tools } = await client.listTools();
@@ -57,7 +67,9 @@ describe('city_outages', () => {
   it('cidade sem ficha: o motivo; estado informado em minúsculas ou por extenso', async () => {
     expect((await ask('city_outages', { city: 'Campinas', state: 'sp' })).text).toContain('Campinas (SP) não tem ficha própria');
     expect((await ask('city_outages', { city: 'Fortaleza', state: 'Ceará' })).text).toContain('Fortaleza (CE)\nPeríodo');
-    expect((await ask('city_outages', { city: 'Niterói', state: 'RJ' })).text).toContain('só tem dados do Ceará e de São Paulo');
+    expect((await ask('city_outages', { city: 'Niterói', state: 'RJ' })).text).toContain('só tem dados destes estados: Ceará, Distrito Federal, Espírito Santo e São Paulo');
+    expect((await ask('city_outages', { city: 'Vitória', state: 'ES' })).text).toContain('Vitória (ES)\n');
+    expect((await ask('city_outages', { city: 'Taguatinga', state: 'DF' })).text).toContain('Brasília (DF)\nOs dados tratam o Distrito Federal');
   });
 
   it('nome não achado responde com opções, sem erro', async () => {

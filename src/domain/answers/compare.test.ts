@@ -21,6 +21,21 @@ describe('comparação de cidades', () => {
     expect(answer).toContain('janeiro a outubro de 2026, sem setembro de 2026');
   });
 
+  it('regras de duração diferentes: diz em quais cidades só entram interrupções de 3 minutos ou mais', () => {
+    const answer = compareAnswer([reportOf('Fortaleza'), reportOf('Vitória'), reportOf('Brasília')], data);
+    expect(answer).toContain(
+      'As regras são diferentes: em Vitória (ES) e Brasília (DF) só entram interrupções de 3 minutos ou mais; em Fortaleza (CE), entram todas.',
+    );
+    expect(compareAnswer([reportOf('Vitória'), reportOf('Brasília')], data)).not.toContain('regras são diferentes');
+    expect(compareAnswer([reportOf('Fortaleza'), reportOf('Caucaia')], data)).not.toContain('minutos');
+  });
+
+  it('Brasília entra sem posição, com a frase do Distrito Federal', () => {
+    const [, brasilia] = compareAnswer([reportOf('Vitória'), reportOf('Brasília')], data).split('Brasília (DF)');
+    expect(brasilia).toContain('- Os dados tratam o Distrito Federal como uma cidade só.');
+    expect(brasilia).not.toContain('Posição');
+  });
+
   it('cidade sem ficha entra com o motivo, e as outras aparecem', () => {
     const answer = compareAnswer([reportOf('Fortaleza'), withoutSheet('Aratuba')], data);
     expect(answer).toContain('4,9');

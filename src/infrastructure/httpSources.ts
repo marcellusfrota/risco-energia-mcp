@@ -18,7 +18,7 @@ function withoutCircuits(raw: unknown): MunicipalityDto {
 
 /** Lê a API pública e o arquivo do site. Os endereços são fixos: nada do que a pessoa escreve entra neles. */
 export function httpSources(deps: JsonDeps, { api, site }: SourceUrls): Sources {
-  // O arquivo já lido fica na memória do servidor: abrir 183 KB a cada pedido gasta o tempo de CPU.
+  // O arquivo já lido fica na memória do servidor: abrir 199 KB a cada pedido gasta o tempo de CPU.
   let memory: { readonly data: AssistantData; readonly at: number } | null = null;
 
   const get = async <T>(url: string, read?: (raw: unknown) => T): Promise<T> => {
@@ -32,7 +32,7 @@ export function httpSources(deps: JsonDeps, { api, site }: SourceUrls): Sources 
     }
   };
   const stateUrl = (uf: string) => {
-    if (uf !== 'ce' && uf !== 'sp') throw new Error('Estado fora da cobertura.');
+    if (!/^[a-z]{2}$/.test(uf)) throw new Error('Estado inválido.');
     return `${api}/v1/states/${uf}`;
   };
 

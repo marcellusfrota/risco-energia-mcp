@@ -46,6 +46,10 @@ export function monthName(index: number): string {
   return MONTHS[index] ?? '';
 }
 
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** "a, b e c". */
 export function formatList(items: readonly string[]): string {
   if (items.length < 2) return items[0] ?? '';

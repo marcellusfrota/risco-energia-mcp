@@ -18,7 +18,7 @@ export const INFO: ServerInfo = {
 };
 
 export const INSTRUCTIONS =
-  'Luzômetro: estimativas independentes de falta de energia nas cidades do Ceará e do estado de São Paulo, feitas com dados públicos da ANEEL. ' +
+  'Luzômetro: estimativas independentes de falta de energia nas cidades do Ceará, do Distrito Federal, do Espírito Santo e de São Paulo, feitas com dados públicos da ANEEL. ' +
   'Ao responder, cite a fonte, a data e o link que vêm em cada consulta. ' +
   'A chance é uma estimativa para o circuito de um consumidor típico: não a apresente como aviso nem como previsão para um dia. ' +
   'Não há dados em tempo real: para quem está sem luz agora, use no_power_help. ' +

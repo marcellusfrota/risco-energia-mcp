@@ -8,7 +8,7 @@ export function outageTool(sources: Sources): Tool {
     name: 'no_power_help',
     title: 'Estou sem luz: como avisar',
     description:
-      'Para quem está sem luz agora no Ceará ou no estado de São Paulo: a distribuidora da cidade, os canais oficiais dela ' +
+      'Para quem está sem luz agora no Ceará, no Distrito Federal, no Espírito Santo ou em São Paulo: a distribuidora da cidade, os canais oficiais dela ' +
       '(WhatsApp, telefone, site) e o que fazer depois de avisar. ' +
       'Não registra a falta, não conhece a situação da rede e não sabe quando a luz volta.',
     inputSchema: CITY_SCHEMA,

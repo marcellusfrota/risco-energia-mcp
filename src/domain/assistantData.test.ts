@@ -4,8 +4,8 @@ import { parseAssistantData, RIGHT_TOPIC_IDS } from './assistantData.ts';
 
 describe('arquivo de dados do site', () => {
   it('o arquivo real passa, com as cidades, os guias e os assuntos que a consulta oferece', () => {
-    expect(realData.cities).toHaveLength(829);
-    expect(realData.outage.guides).toHaveLength(8);
+    expect(realData.cities).toHaveLength(908);
+    expect(realData.outage.guides).toHaveLength(11);
     expect(realData.rights.topics.map((topic) => topic.id)).toEqual([...RIGHT_TOPIC_IDS]);
   });
 

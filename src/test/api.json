@@ -155,6 +155,84 @@
      "name": "Enel SP"
     }
    ]
+  },
+  "5300108": {
+   "code": "5300108",
+   "name": "Brasília",
+   "state": "df",
+   "circuitCount": 295,
+   "hours": 6.5,
+   "interruptions": 4.15,
+   "position": 1,
+   "chances": {
+    "week": 0.508,
+    "month": 0.813
+   },
+   "monthShares": [
+    0.1023,
+    0.088,
+    0.0681,
+    0.0553,
+    0.0408,
+    0.0438,
+    0.0507,
+    0.0714,
+    0.0811,
+    0.1311,
+    0.1337,
+    0.1338
+   ],
+   "causeShares": [
+    0.2489,
+    0.3716,
+    0.1261,
+    0.2535
+   ],
+   "distributors": [
+    {
+     "code": "neoenergia_brasilia",
+     "name": "Neoenergia Brasília"
+    }
+   ]
+  },
+  "3205309": {
+   "code": "3205309",
+   "name": "Vitória",
+   "state": "es",
+   "circuitCount": 27,
+   "hours": 4.1,
+   "interruptions": 2.83,
+   "position": 72,
+   "chances": {
+    "week": 0.501,
+    "month": 0.81
+   },
+   "monthShares": [
+    0.0827,
+    0.1076,
+    0.1111,
+    0.0837,
+    0.0722,
+    0.0421,
+    0.0674,
+    0.0701,
+    0.0655,
+    0.09,
+    0.0869,
+    0.1206
+   ],
+   "causeShares": [
+    0.5073,
+    0.3733,
+    0.0903,
+    0.0291
+   ],
+   "distributors": [
+    {
+     "code": "edp_es",
+     "name": "EDP ES"
+    }
+   ]
   }
  },
  "states": {
@@ -167,6 +245,16 @@
    "circuitCount": 3920,
    "hours": 5.2,
    "interruptions": 3.13
+  },
+  "df": {
+   "circuitCount": 295,
+   "hours": 6.5,
+   "interruptions": 4.15
+  },
+  "es": {
+   "circuitCount": 495,
+   "hours": 10.2,
+   "interruptions": 4.01
   }
  },
  "metas": {
@@ -357,6 +445,132 @@
        {
         "criterion": "ece",
         "value": 0.089,
+        "limit": 0.05
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "df": {
+   "notice": "São estimativas de um projeto independente de pesquisa, feitas com dados públicos, sem relação com a distribuidora nem com a ANEEL. Se a luz faltou agora, use os canais de atendimento da distribuidora.",
+   "forecast": {
+    "weekLabel": "28 de dezembro de 2026 a 3 de janeiro de 2027",
+    "monthLabel": "janeiro de 2027",
+    "dataUntilLabel": "31 de outubro de 2026",
+    "todayLabel": "28 de dezembro de 2026"
+   },
+   "sheet": {
+    "label": "novembro de 2025 a outubro de 2026",
+    "excludedLabel": null,
+    "minimumMinutes": 3.0
+   },
+   "monthProfile": {
+    "label": "2018 a 2025"
+   },
+   "causes": [
+    {
+     "key": "Meio ambiente",
+     "name": "Natureza"
+    },
+    {
+     "key": "Próprias do sistema",
+     "name": "Problemas na própria rede"
+    },
+    {
+     "key": "Terceiros",
+     "name": "Ações de terceiros"
+    },
+    {
+     "key": "Outras",
+     "name": "Outras causas"
+    }
+   ],
+   "coverage": {
+    "municipalities": 1
+   },
+   "state": {
+    "code": "df",
+    "abbreviation": "DF",
+    "name": "Distrito Federal"
+   },
+   "distributors": [
+    {
+     "code": "neoenergia_brasilia",
+     "name": "Neoenergia Brasília",
+     "notes": {
+      "week": [],
+      "month": []
+     }
+    }
+   ]
+  },
+  "es": {
+   "notice": "São estimativas de um projeto independente de pesquisa, feitas com dados públicos, sem relação com as distribuidoras nem com a ANEEL. Se a luz faltou agora, use os canais de atendimento da sua distribuidora.",
+   "forecast": {
+    "weekLabel": "28 de dezembro de 2026 a 3 de janeiro de 2027",
+    "monthLabel": "janeiro de 2027",
+    "dataUntilLabel": "31 de outubro de 2026",
+    "todayLabel": "28 de dezembro de 2026"
+   },
+   "sheet": {
+    "label": "novembro de 2025 a outubro de 2026",
+    "excludedLabel": null,
+    "minimumMinutes": 3.0
+   },
+   "monthProfile": {
+    "label": "2018 a 2025"
+   },
+   "causes": [
+    {
+     "key": "Meio ambiente",
+     "name": "Natureza"
+    },
+    {
+     "key": "Próprias do sistema",
+     "name": "Problemas na própria rede"
+    },
+    {
+     "key": "Terceiros",
+     "name": "Ações de terceiros"
+    },
+    {
+     "key": "Outras",
+     "name": "Outras causas"
+    }
+   ],
+   "coverage": {
+    "municipalities": 75
+   },
+   "state": {
+    "code": "es",
+    "abbreviation": "ES",
+    "name": "Espírito Santo"
+   },
+   "distributors": [
+    {
+     "code": "edp_es",
+     "name": "EDP ES",
+     "notes": {
+      "week": [],
+      "month": []
+     }
+    },
+    {
+     "code": "santa_maria",
+     "name": "Santa Maria",
+     "notes": {
+      "week": [
+       {
+        "criterion": "ece",
+        "value": 0.032,
+        "limit": 0.03
+       }
+      ],
+      "month": [
+       {
+        "criterion": "ece",
+        "value": 0.104,
         "limit": 0.05
        }
       ]

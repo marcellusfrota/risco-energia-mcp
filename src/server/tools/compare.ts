@@ -21,7 +21,7 @@ export function compareTool(sources: Sources): Tool {
     name: 'compare_cities',
     title: 'Comparar cidades',
     description:
-      'Compara a falta de energia em duas a quatro cidades do Ceará e do estado de São Paulo, com o período de cada uma. ' +
+      'Compara a falta de energia em duas a quatro cidades do Ceará, do Distrito Federal, do Espírito Santo e de São Paulo, com o período de cada uma. ' +
       'As cidades de estados diferentes podem ter períodos diferentes; a resposta avisa quando isso acontece.',
     inputSchema: {
       type: 'object',

@@ -15,13 +15,15 @@ describe('dados pela API e pelo site', () => {
       [`${API}/municipalities/2304400`]: () => Response.json({ name: 'Fortaleza' }),
       [`${API}/states/ce`]: () => Response.json({ hours: 13.4 }),
       [`${API}/states/ce/meta`]: () => Response.json({ notice: 'x' }),
+      [`${API}/states/es`]: () => Response.json({ hours: 10.2 }),
       [FILE]: () => Response.json(rawAssistantData()),
     });
     const sources = httpSources(web.deps, urls);
     expect(await sources.municipality('2304400')).toEqual({ name: 'Fortaleza' });
     expect(await sources.state('ce')).toEqual({ hours: 13.4 });
     expect(await sources.meta('ce')).toEqual({ notice: 'x' });
-    expect((await sources.assistantData()).cities).toHaveLength(829);
+    expect(await sources.state('es')).toEqual({ hours: 10.2 });
+    expect((await sources.assistantData()).cities).toHaveLength(908);
   });
 
   it('cidade sem ficha é nula; outro 404 é falha', async () => {
@@ -60,14 +62,14 @@ describe('dados pela API e pelo site', () => {
     expect(web.fetch).not.toHaveBeenCalled();
   });
 
-  it.each(['rj', 'CE', '../x'])('estado "%s" nunca vira pedido', async (uf) => {
+  it.each(['', 'CE', 'ceara', '../x'])('estado "%s" nunca vira pedido', async (uf) => {
     const web = fakeWeb({});
     await expect(httpSources(web.deps, urls).meta(uf)).rejects.toThrow('Estado');
     await expect(httpSources(web.deps, urls).state(uf)).rejects.toThrow('Estado');
     expect(web.fetch).not.toHaveBeenCalled();
   });
 
-  it('o arquivo lido fica na memória por uma hora: sem abrir a cópia nem ler 183 KB de novo', async () => {
+  it('o arquivo lido fica na memória por uma hora: sem abrir a cópia nem ler 199 KB de novo', async () => {
     const web = fakeWeb({ [FILE]: () => Response.json(rawAssistantData()) });
     const sources = httpSources(web.deps, urls);
     const first = await sources.assistantData();

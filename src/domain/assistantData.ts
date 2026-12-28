@@ -20,7 +20,10 @@ export interface AssistantState {
   readonly code: string;
   readonly abbreviation: string;
   readonly name: string;
+  /** No estado com uma cidade só, a página dela. */
   readonly path: string;
+  /** Por que o estado aparece como uma cidade só. Nulo nos outros; ausente nos arquivos de antes de 28/12/2026. */
+  readonly note?: string | null;
 }
 
 export interface AssistantCity {

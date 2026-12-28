@@ -33,8 +33,20 @@ export function dataSource(meta: MetaDto, state?: string): string {
   return `${dataUntil(meta, state)} Chance estimada em ${meta.forecast.todayLabel}.`;
 }
 
+const stateOf = (code: string, data: AssistantData) => data.states.find((state) => state.code === code);
+
 /** Endereço da ficha do estado da cidade. */
-export function stateUrl(stateCode: string, data: AssistantData): string {
-  const path = data.states.find((state) => state.code === stateCode)?.path ?? '';
-  return `${data.site}${path}`;
+export function stateUrl(code: string, data: AssistantData): string {
+  return `${data.site}${stateOf(code, data)?.path ?? ''}`;
+}
+
+/** Por que o estado aparece como uma cidade só; nula nos outros, onde a cidade tem posição e média do estado para comparar. */
+export function stateNote(code: string, data: AssistantData): string | null {
+  return stateOf(code, data)?.note ?? null;
+}
+
+/** "só entram interrupções de 3 minutos ou mais"; nula onde entram todas. */
+export function durationRule({ sheet }: MetaDto): string | null {
+  const minutes = sheet.minimumMinutes ?? null;
+  return minutes === null ? null : `só entram interrupções de ${minutes} minutos ou mais`;
 }

@@ -1,8 +1,8 @@
 import type { MetaDto, MunicipalityDto, StateDto } from '../api.ts';
 import type { AssistantCity, AssistantData } from '../assistantData.ts';
-import { formatChance, formatList, formatNumber, formatShare, monthName } from '../format.ts';
+import { capitalize, formatChance, formatList, formatNumber, formatShare, monthName } from '../format.ts';
 import { cautions } from './caution.ts';
-import { cityLabel, dataSource, dataUntil, ESTIMATE, periodOf, RANK_ORDER, stateUrl } from './common.ts';
+import { cityLabel, dataSource, dataUntil, durationRule, ESTIMATE, periodOf, RANK_ORDER, stateNote, stateUrl } from './common.ts';
 
 /** O que se sabe de uma cidade com ficha. */
 export interface CityReport {
@@ -52,14 +52,18 @@ function distributorsLine({ sheet }: CityReport): string[] {
 
 export function cityAnswer(report: CityReport, data: AssistantData): string {
   const { city, sheet, state, meta } = report;
-  const inState = (value: number | null) => `(no estado: ${formatNumber(value)})`;
+  const note = stateNote(city.state, data);
+  const rule = durationRule(meta);
+  const inState = (value: number | null) => (note === null ? ` (no estado: ${formatNumber(value)})` : '');
   const position = `Posição: ${sheet.position}ª de ${meta.coverage.municipalities} cidades com ficha no estado, ${RANK_ORDER}`;
   return [
     cityLabel(city),
+    ...(note === null ? [] : [note]),
     `Período: ${periodOf(meta)}`,
-    `Horas sem energia por consumidor, em média: ${formatNumber(sheet.hours)} ${inState(state.hours)}`,
-    `Interrupções por consumidor, em média: ${formatNumber(sheet.interruptions)} ${inState(state.interruptions)}`,
-    ...(sheet.hours === null ? [] : [position]),
+    `Horas sem energia por consumidor, em média: ${formatNumber(sheet.hours)}${inState(state.hours)}`,
+    `Interrupções por consumidor, em média: ${formatNumber(sheet.interruptions)}${inState(state.interruptions)}`,
+    ...(rule === null ? [] : [`${capitalize(rule)}.`]),
+    ...(sheet.hours === null || note !== null ? [] : [position]),
     ...monthsLine(report),
     ...causesLine(report),
     `Chance de ${meta.forecast.weekLabel}: ${formatChance(sheet.chances.week)}`,

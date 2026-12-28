@@ -18,6 +18,12 @@ describe('estou sem luz', () => {
     expect(answer).not.toContain('Veja na conta de luz qual é a sua');
   });
 
+  it('Brasília: o guia da Neoenergia Brasília', () => {
+    const answer = outageAnswer(cityNamed('Brasília'), data);
+    expect(answer).toContain('Avise a Neoenergia Brasília:');
+    expect(answer).toContain('- Telefone: 116');
+  });
+
   it('duas distribuidoras: os dois guias, e a pessoa olha a conta', () => {
     const answer = outageAnswer(cityNamed('Praia Grande'), data);
     expect(answer).toContain('Duas distribuidoras atendem Praia Grande. Veja na conta de luz qual é a sua.');

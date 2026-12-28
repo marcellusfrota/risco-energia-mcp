@@ -36,7 +36,12 @@ export interface MetaDto {
     readonly dataUntilLabel: string;
     readonly todayLabel: string;
   };
-  readonly sheet: { readonly label: string; readonly excludedLabel: string | null };
+  readonly sheet: {
+    readonly label: string;
+    readonly excludedLabel: string | null;
+    /** Interrupções mais curtas ficam de fora dos números. Nulo onde entram todas; ausente na API antiga. */
+    readonly minimumMinutes?: number | null;
+  };
   readonly monthProfile: { readonly label: string };
   readonly causes: readonly { readonly key: string; readonly name: string }[];
   readonly coverage: { readonly municipalities: number };

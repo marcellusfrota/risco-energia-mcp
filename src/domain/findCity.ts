@@ -1,5 +1,6 @@
 import type { AssistantCity, AssistantData, AssistantState } from './assistantData.ts';
 import { stateCode } from './brazilStates.ts';
+import { DF, isDfRegion } from './dfRegions.ts';
 import { editDistance } from './editDistance.ts';
 import { slugify } from './format.ts';
 
@@ -39,16 +40,24 @@ function citiesNamed(data: AssistantData, slug: string): readonly AssistantCity[
   return found;
 }
 
+const covers = (data: AssistantData, code: string) => data.states.some((state) => state.code === code);
+
+/** A cidade que responde pelo estado, quando ele só tem uma (o Distrito Federal); nula nos outros. */
+function soleCityOf(data: AssistantData, code: string): AssistantCity | null {
+  const state = data.states.find((s) => s.code === code);
+  return state?.note == null ? null : data.cities.find((city) => city.state === code) ?? null;
+}
+
 /** Separa "Campinas - SP", "Campinas (SP)", "Campinas, São Paulo" e "campinas sp" em nome e estado. */
-function splitState(typed: string): { readonly slug: string; readonly state: string | null } {
+function splitState(data: AssistantData, typed: string): { readonly slug: string; readonly state: string | null } {
   const cut = Math.max(...['(', ',', '/', '-', '–'].map((sign) => typed.lastIndexOf(sign)));
   if (cut > 0) {
     const state = stateCode(slugify(typed.slice(cut + 1)));
     if (state !== null) return { slug: slugify(typed.slice(0, cut)), state };
   }
   const slug = slugify(typed);
-  const short = /^(.+)-(ce|sp)$/.exec(slug);
-  return short === null ? { slug, state: null } : { slug: short[1] ?? '', state: short[2] ?? null };
+  const [, name = '', code = ''] = /^(.+)-([a-z]{2})$/.exec(slug) ?? [];
+  return covers(data, code) ? { slug: name, state: code } : { slug, state: null };
 }
 
 /** Filtro barato antes da conta de distância: a mesma inicial, ou o que vem depois dela, se o erro está nela. */
@@ -78,24 +87,36 @@ function similar(data: AssistantData, slug: string, state: string | null): reado
   return near.sort((a, b) => a.distance - b.distance).map(({ city }) => city);
 }
 
-/** Acha a cidade pelo nome escrito; nome parecido vira opção, nunca uma escolha nossa. */
-export function findCity(data: AssistantData, typed: string, state?: 'CE' | 'SP'): CityMatch {
+/** Nome que não é de cidade: as parecidas. No Distrito Federal, ou com o nome de uma região dele, também Brasília. */
+function optionsFor(data: AssistantData, slug: string, wanted: string | null): CityMatch {
+  const sole = wanted === null && isDfRegion(slug) ? DF : wanted;
+  const city = sole === null ? null : soleCityOf(data, sole);
+  const near = similar(data, slug, wanted).filter((other) => other !== city);
+  const options = [...(city === null ? [] : [city]), ...near].slice(0, MAX_OPTIONS);
+  return options.length === 0 ? MISSING : { kind: 'options', cities: options };
+}
+
+/** Acha a cidade pelo nome escrito; nome parecido vira opção, nunca uma escolha nossa. `state`: a sigla, em minúsculas. */
+export function findCity(data: AssistantData, typed: string, state: string | null = null): CityMatch {
   if (typed.length > MAX_TYPED) return MISSING;
-  const { slug, state: written } = splitState(typed.trim());
-  if (written !== null && !data.states.some((s) => s.code === written)) return { kind: 'outside' };
-  const wanted = written ?? state?.toLowerCase() ?? null;
+  const { slug, state: written } = splitState(data, typed.trim());
+  const wanted = written ?? state;
+  if (wanted !== null && !covers(data, wanted)) return { kind: 'outside' };
 
   const named = citiesNamed(data, slug);
   const exact = named.filter((city) => wanted === null || city.state === wanted);
   const [only] = exact;
   if (only !== undefined && exact.length === 1) return { kind: 'found', city: only };
+  const region = wanted === DF && isDfRegion(slug) ? soleCityOf(data, DF) : null;
+  if (region !== null) return { kind: 'found', city: region };
   if (named.length > 0) return { kind: 'options', cities: named };
 
   const alone = stateCode(slug.replace(/^estado-d[eo]-/, ''));
   if (alone !== null) {
     const covered = data.states.find((s) => s.code === alone);
-    return covered === undefined ? { kind: 'outside' } : { kind: 'state', state: covered };
+    if (covered === undefined) return { kind: 'outside' };
+    const sole = soleCityOf(data, alone);
+    return sole === null ? { kind: 'state', state: covered } : { kind: 'found', city: sole };
   }
-  const options = similar(data, slug, wanted);
-  return options.length === 0 ? MISSING : { kind: 'options', cities: options.slice(0, MAX_OPTIONS) };
+  return optionsFor(data, slug, wanted);
 }

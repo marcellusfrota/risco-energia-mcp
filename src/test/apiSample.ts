@@ -11,7 +11,7 @@ interface ApiSample {
   readonly metas: Readonly<Record<string, MetaDto>>;
 }
 
-/** Recorte de respostas reais da API pública em 27/12/2026, só com os campos usados. */
+/** Recorte de respostas reais da API, só com os campos usados: CE e SP em 27/12/2026, DF e ES em 28/12/2026. */
 export const api = JSON.parse(readFileSync(join(import.meta.dirname, 'api.json'), 'utf8')) as ApiSample;
 
 function need<T>(value: T | undefined, what: string): T {

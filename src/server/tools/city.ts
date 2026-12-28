@@ -10,7 +10,7 @@ export function cityTool(sources: Sources): Tool {
     name: 'city_outages',
     title: 'Falta de energia numa cidade',
     description:
-      'Quanto, quando e por que falta energia numa cidade do Ceará ou do estado de São Paulo: horas e interrupções por consumidor, ' +
+      'Quanto, quando e por que falta energia numa cidade do Ceará, do Distrito Federal, do Espírito Santo ou de São Paulo: horas e interrupções por consumidor, ' +
       'posição no estado, meses, causas e a chance estimada para a próxima semana e o próximo mês. ' +
       'Não prevê se vai faltar luz amanhã nem diz se há falta de luz agora.',
     inputSchema: CITY_SCHEMA,
